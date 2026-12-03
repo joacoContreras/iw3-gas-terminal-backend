@@ -1,17 +1,51 @@
-# IW3 - Proyecto Spring Boot
+# IW3 — Liquid Gas Terminal API
 
-Proyecto universitario / práctico desarrollado con Java, Spring Boot y MySQL.
-Liquid Gas Terminal API (Backend)
+## Descripción del proyecto
 
-Servicio backend encargado del núcleo transaccional y la lógica de negocio para la administración integral de órdenes de carga de gas líquido. Diseñado bajo arquitectura REST desacoplada y preparado para operar en entornos contenerizados.
+Proyecto académico de Ingeniería Web III que implementa el backend de una terminal de carga de gas líquido. Su objetivo es centralizar la gestión y la trazabilidad de las órdenes de carga, desde su recepción hasta el pesaje final y la conciliación del producto entregado.
 
-### Responsabilidades principales:
-* **Integración externa:** Sincronización e ingesta de órdenes de carga desde sistemas externos (SAP) y balanzas de planta (TMS - Terminal Manager System)[cite: 1, 2].
-* **Control de acceso y carga:** Generación y validación de contraseñas de activación de 5 dígitos para habilitar el bombeo y entrega de producto según el preset configurado[cite: 2].
-* **Telemetría en tiempo real:** Recepción, validación y almacenamiento periódico de variables críticas del caudalímetro másico (masa acumulada, caudal, densidad y temperatura)[cite: 2].
-* **Conciliación automática:** Cálculo de diferencias volumétricas/másicas entre balanza y caudalímetro al registrarse el pesaje final (tara vs. pesaje final vs. masa acumulada)[cite: 4].
-* **Seguridad y auditoría:** Control de acceso mediante roles, registro de transiciones de estados (1 a 4) y despacho de alertas automáticas por exceso de temperatura[cite: 7, 9].
-* **Documentación técnica:** Especificación completa de endpoints con OpenAPI / Swagger[cite: 8].
+La aplicación expone una API REST para recibir órdenes desde SAP, registrar los pesajes informados por el sistema TMS y procesar las lecturas del sistema de carga. Durante la operación almacena mediciones de masa acumulada, caudal, densidad y temperatura, valida las transiciones de estado y genera alarmas cuando se supera el umbral de temperatura configurado.
+
+### Funcionalidades principales
+
+- **Recepción de órdenes:** registro de órdenes y de sus datos asociados, como cliente, producto, conductor y camión, mediante endpoints de integración con SAP.
+- **Pesaje y activación:** registro de la tara desde TMS y generación de una contraseña de cinco dígitos para activar la carga y consultar la cantidad de producto prevista (*preset*, en kilogramos).
+- **Seguimiento de la carga:** recepción, validación y almacenamiento de las lecturas del caudalímetro, con consulta paginada del historial.
+- **Cierre y conciliación:** cierre de la carga, registro del pesaje final y cálculo de la diferencia entre el peso neto de balanza y la masa acumulada del caudalímetro, junto con los promedios de temperatura, densidad y caudal.
+- **Alarmas de temperatura:** configuración del umbral y de los destinatarios, registro y reconocimiento de alarmas, y envío asíncrono de notificaciones por correo electrónico.
+- **Seguridad y trazabilidad:** autenticación mediante JWT, autorización por roles para usuarios y sistemas externos, y registro del historial de cambios de estado de cada orden.
+- **Consulta y documentación:** listado de órdenes con filtros, paginación y ordenamiento, y documentación interactiva de la API con Swagger UI.
+
+## Tecnologías utilizadas
+
+Las versiones indicadas corresponden a las declaradas en `pom.xml` y `docker-compose.yml`.
+
+| Tecnología | Uso en el proyecto |
+| --- | --- |
+| **Java 21** | Lenguaje de programación del backend. |
+| **Spring Boot 4.1.0 y Spring Web MVC** | Configuración de la aplicación y desarrollo de endpoints REST con intercambio de datos en JSON. |
+| **Spring Data JPA e Hibernate** | Mapeo de entidades, acceso a datos y gestión de la persistencia relacional. |
+| **MySQL 8.0 y MySQL Connector/J** | Base de datos de la aplicación y controlador JDBC para la conexión desde Java. |
+| **Spring Security y BCrypt** | Autenticación, autorización por roles y almacenamiento de contraseñas mediante hashes. |
+| **JWT con Auth0 Java JWT 4.4.0** | Generación y validación de tokens de acceso firmados con HMAC512. |
+| **Spring Boot Mail y SMTP** | Envío de correos de alarma, con eventos transaccionales y ejecución asíncrona de Spring. |
+| **Springdoc OpenAPI 3.1.1 y Swagger UI** | Generación de la especificación OpenAPI y exploración interactiva de los endpoints. |
+| **Lombok y Apache Commons Lang** | Reducción de código repetitivo y utilidades para la implementación. |
+| **Maven y Maven Wrapper** | Gestión de dependencias, compilación, ejecución de pruebas y empaquetado en JAR o WAR. |
+| **Docker y Docker Compose** | Ejecución de MySQL en un contenedor con un volumen persistente. |
+| **JUnit Jupiter, Mockito, MockMvc y H2** | Pruebas de lógica de negocio, controladores, seguridad y persistencia en un entorno de pruebas. |
+| **Postman** | Ejecución de solicitudes y validación manual de los flujos de la API mediante la colección incluida. |
+
+## Organización del backend
+
+El código sigue una arquitectura por capas: los controladores reciben las solicitudes HTTP, la capa de negocio aplica las reglas y validaciones, y los repositorios gestionan el acceso a la base de datos.
+
+- `controllers`: consultas de órdenes y gestión de alarmas.
+- `integration`: endpoints y modelos de intercambio para SAP, TMS y el sistema de carga.
+- `business`: reglas de negocio, validaciones y conciliación.
+- `model` y `model/persistence`: entidades del dominio y repositorios JPA.
+- `auth` y `security`: usuarios, roles, autenticación JWT y configuración de acceso.
+- `events`, `util` y `config`: procesamiento de alarmas, correo y configuración de la aplicación.
 
 ---
 
